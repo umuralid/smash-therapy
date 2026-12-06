@@ -1,27 +1,37 @@
-# Stillroom 3D — Tactile ASMR studio
+# Stillroom 3D v2 — tactile playground
 
-A standalone, free-to-host 3D browser sandbox with 12 procedural materials: crystal, ceramic, layered soap, kinetic sand, bubble wrap, slime, wood, chalk, ice, metal can, foam training dummy and foam blocks. No dependency downloads, paid services, sign-in, microphone or camera needed for play.
+Standalone browser game; no build step, backend, paid API, external model or audio download. Deploy all five runtime files (`index.html`, `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`) together in the root of the public GitHub repository `umuralid/smash-therapy`. The existing v1 game is upgraded in place; do not delete its repository history. The optional README and tests can also be uploaded.
 
-## Play
-Open `index.html` in a current desktop or mobile browser. Tap or drag over the object, or click Interact / press Space. Select tap, slice, crush (hold to repeat), or soft touch; each changes the interaction intensity. Bubble wrap has 24 separate poppable cells. Switch on Orbit and drag to rotate the camera, or use right mouse drag; zoom using the buttons or mouse wheel. Start with a low audio volume. Optional slow motion, quiet ambience, haptics and automatic refill are available. Your local interaction/completion counters are stored on your device.
+## Play locally
+Open `index.html` in Chrome or another current browser for the core game. For local PWA testing, serve this folder using `python3 -m http.server 8000` and visit `http://localhost:8000/`. The hosted HTTPS version is needed for normal app installation. No sign-in required.
 
-## Rendering and physics
-The application builds actual 3D mesh geometry, model/view/projection transforms, perspective camera and directional/specular lighting. It attempts WebGL first and falls back to a software 3D triangle renderer with depth sorting. The fragments move, rotate, fall and bounce on a virtual ground plane. Material shapes, chips and sounds are procedural and stylized; this is not photorealistic glass refraction, physically exact cutting, a full rigid-body collision solver, or a soft-body simulation. The foam dummy is non-graphic. Sounds are synthesized using Web Audio API and stereo panning, not real studio recordings or measured binaural/HRTF samples. Visual frame rate and haptic support depend on device/browser.
+## Modes
+- Tactile studio: all unlocked materials, including the original 12.
+- Rage room: five breakable stations, first-person camera, WASD movement, touch directional buttons. Orbit/Shift-drag/right-drag to look; aim at a station and tap or press Space. Next target moves to the next station. Reset renews the current object. The room is a bounded simulation, not a fully destructible building.
+- Hydraulic press: hold or tap Crush; the ram descends as the object is damaged.
+- Cutting studio: layered soap, sand, foam and chalk, with slice animation and debris.
+- Ragdoll lab: stylized robots and training dummies with articulated wobble; non-graphic, no full joint constraint solver.
+- Vehicle bay: miniature cars and related variants, dent-like scaling, rotations and debris. Not a realistic vehicle deformation or crash solver.
+- Relax room: bubble popping, soft textures, slime and foam.
 
-## Deploy for free
-1. Create a new public GitHub repository `smash-therapy` (do not overwrite CricketKit).
-2. Extract the ZIP. Upload `index.html`, `manifest.webmanifest`, `sw.js`, and both PNG icons to the repository root. README and tests are optional.
-3. Settings → Pages → Deploy from a branch → main → / (root) → Save. No GitHub workflow file, token workflow permission or build step required.
-4. Once the deployment succeeds, visit `https://umuralid.github.io/smash-therapy/` if using that repository name and account.
-5. Optional installation: on iPhone, Safari → Share → Add to Home Screen; on Android, Chrome menu → Install app/Add to Home Screen (availability depends on browser). The manifest and network-first offline cache are included. Service worker needs HTTPS or localhost and a successful initial online load. PWA installation/offline behavior has not been verified on a deployed site.
+134 catalogue entries, including the original 12. These are shared procedural mesh families with model, color and size variations, NOT 134 individually sculpted photorealistic assets. 68 entries start unlocked; clear objects for XP to unlock the rest. Six achievements and XP are stored on the device. Original counters, four interaction modes, orbit/zoom, slow motion, haptics, auto refill, optional ambience and consent-based analytics are retained. Reset session resets interaction counters, not lifetime achievements. Low/Auto/High performance settings control render resolution and debris budget. Debris uses substeps, gravity, friction, bounce, approximate pairwise sphere contacts (bounded subset; disabled in battery saver), and room wall bounds. Lighting is procedural, not physically accurate ray tracing. WebGL and software 3D paths are included; only the software path was exercised in the delivery browser.
 
-## Owner analytics — optional, free GA4
-1. At https://analytics.google.com/ create a Google Analytics 4 property and web stream for your actual hosted game URL.
-2. In `index.html`, set `const GA_ID = '';` to your public web Measurement ID, e.g. `const GA_ID = 'G-XXXXXXXXXX';` (replace example with your ID).
-3. Commit the change and let Pages redeploy. Visit the game, allow analytics, and interact. Check Reports → Realtime in GA4.
-4. Track total/active users, sessions, engagement, approximate country and device breakdown, and custom events `game_start`, `material_select`, `object_complete`. Register `material` and `interaction` as event-scoped custom dimensions if needed.
+## Recording and sharing
+Click Record clip to capture the 3D canvas and generated game audio, not microphone or camera. Stop to preview, download WebM/MP4 depending on browser, or use native file sharing where available. The limit is 60 seconds; clips remain local unless the user explicitly shares or downloads them. Chrome desktop is recommended. Other browsers may not support MediaRecorder/canvas capture. The clean view hides the scene overlay. The audio is synthesized and layered with stereo panning, material resonance, debris impacts, bass/treble controls, limiter and optional ambient noise; no studio recordings or externally licensed assets are bundled.
 
-Analytics is opt-in, starts only with a configured ID on an HTTP(S) copy, and can be disabled at any time via Privacy. Advertising storage/signals and personalization are disabled. Game counters are not global visitor numbers. Analytics estimates unique users and misses visitors who decline, block tracking or play offline; active users are not exact concurrent players. No real data is collected yet. Review applicable privacy laws and publish an appropriate notice before launch.
+## Visitor analytics (optional, free GA4 standard)
+Create a Google Analytics web data stream for `https://umuralid.github.io/smash-therapy/`. Set `const GA_ID = '';` inside index.html to your public `G-...` measurement ID. If you previously configured a measurement ID in v1, copy that same value into v2 before uploading. Do not insert passwords, secret keys, or service credentials. Analytics is disabled until the ID is configured AND a visitor explicitly allows analytics. Revocation is available via Privacy. The game never requires tracking; ad personalization/signals are disabled. Events: `game_start`, `object_complete`, `material_select`, `game_mode_select`, `clip_created` (event params include game_mode, material, interaction as applicable). Register applicable event parameters as GA4 event-scoped custom dimensions to report on them. GA4 metrics are estimates and do not include all users who decline or block tracking; engagement time is not an exact gameplay timer. Actual collection needs verification in Realtime/DebugView after deployment. No tracking of video contents or microphone/camera.
 
-## Tests and limitations
-JavaScript syntax validated; Chromium in-page rendering (direct navigation blocked by environment) verified software-rendered 3D, completion of all 12 materials, orbit drag, audio initialization, ambience toggle, privacy dialog and mobile viewport width. GPU WebGL initialization was blocked in the test environment; the hardware shader path, sound quality on headphones, actual mobile hardware performance, public hosting, PWA and GA4 receipt remain unverified. `tests/browser.py` requires Python Playwright and Chromium at `/usr/bin/chromium` (adjust for other platforms). Run from a writable directory; it writes screenshots. No paid services required; hosting and analytics are subject to provider limits.
+## Publish via GitHub Pages
+1. Clone the existing repo (or use the existing local checkout): `git clone https://github.com/umuralid/smash-therapy.git`.
+2. Copy the five runtime files to the repository root, replacing older copies; optionally add README and tests. Keep your GA ID if configured.
+3. `git add index.html manifest.webmanifest sw.js icon-192.png icon-512.png README.md tests` (omit optional paths if not copied).
+4. `git commit -m "Upgrade Stillroom to v2"` then `git push origin main`.
+5. In Settings → Pages use Deploy from a branch / main / root. No GitHub Actions workflow edits or PAT workflow scope needed. Check Actions for green deployment and visit https://umuralid.github.io/smash-therapy/ . If old version is cached, hard refresh. The v2 service worker replaces its old cache after successful activation.
+
+Install on iPhone: Safari Share → Add to Home Screen. Android/desktop: browser Install app if supported. Once hosted and the service worker has cached all runtime files, supported play should work offline. Hosted installation and offline reload still need verification.
+
+## Tests and coverage
+`pip install playwright` and ensure Chromium is installed at `/usr/bin/chromium` (or adapt executable path). Run `python tests/browser.py` and `python tests/pwa.py`. Browser script tests all seven modes, all 134 catalogue geometry builds, XP and movement, recording, audio and mobile overflow. `node --check` on the inline JavaScript passed. The browser tests passed using in-page content and software 3D rendering. PWA test could not run in delivery environment because localhost navigation was blocked by administrator policy; it is included for local or CI verification. GPU WebGL, Safari/iPhone, actual GA collection, native sharing, hosted install and performance on real mobile hardware were not verified.
+
+No mandatory paid dependencies. GitHub Pages and standard GA4 are subject to provider terms and usage limits. The app's geometry, UI and sound synthesis are original procedural code; no third-party models or recordings are required. This is a stylized upgrade, not an AAA photorealistic destruction simulator.
